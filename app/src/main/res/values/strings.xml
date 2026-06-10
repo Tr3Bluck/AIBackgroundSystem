@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Background System</string>
+    <string name="title_activity_main">Dashboard</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="device_monitoring">Device Monitoring</string>
+    <string name="task_management">Task Management</string>
+    <string name="system_optimization">System Optimization</string>
+    <string name="settings">Settings</string>
+</resources>
