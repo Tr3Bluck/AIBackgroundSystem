@@ -1,53 +1,133 @@
 # Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# signAndroidApp and signBaseModule task properties, as defined in the
-# build.gradle files in the SDK.
-#
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve line number information for debugging and crash analytics
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# ============================================================================
+# ROOM DATABASE - Selective keep rules
+# ============================================================================
+# Keep Room entity classes and their getters/setters
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class * { *; }
+-keep @androidx.room.Dao class * { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Dao methods
+-keepclasseswithmembers class * {
+    @androidx.room.* <methods>;
+}
 
-# Keep Room database classes
--keep class com.aibackground.data.database.** { *; }
--keep interface com.aibackground.data.database.** { *; }
+# Keep entities with fields
+-keepclassmembers @androidx.room.Entity class * {
+    <init>(...);
+    <fields>;
+}
 
-# Keep Hilt generated classes
+# ============================================================================
+# HILT DEPENDENCY INJECTION - Selective keep rules
+# ============================================================================
+# Keep Hilt generated classes (factories and providers)
 -keep class **_Factory { *; }
 -keep class **_Provide* { *; }
 -keep class **_ViewModelFactory { *; }
+
+# Keep Hilt annotations and members
 -keepclasseswithmembers class * {
     @com.google.dagger.hilt.* <methods>;
 }
 
-# Keep WorkManager
--keep class androidx.work.** { *; }
--keep interface androidx.work.** { *; }
-
-# Keep Gson
--keep class com.google.gson.** { *; }
--keepclassmembers,allowobfuscation class * {
-  @com.google.gson.annotations.SerializedName <fields>;
+-keepclasseswithmembers class * {
+    @com.google.dagger.hilt.android.* <methods>;
 }
 
-# Keep Timber
--keep class timber.log.Timber* { *; }
+-keep class * extends com.google.dagger.hilt.android.HiltAndroidApp { *; }
 
-# Keep Kotlin metadata
+# Keep @HiltViewModel classes
+-keepclasseswithmembers class * {
+    @com.google.dagger.hilt.android.lifecycle.HiltViewModel <init>(...);
+}
+
+# ============================================================================
+# WORKMANAGER - Selective keep rules
+# ============================================================================
+# Only keep essential WorkManager classes
+-keep class androidx.work.Worker { 
+    public <init>(...);
+    public abstract android.content.Context getApplicationContext();
+    public abstract androidx.work.ListenableWorker$Result doWork();
+}
+
+-keep class androidx.work.CoroutineWorker { 
+    public <init>(...);
+    public abstract kotlin.coroutines.Continuation doWork();
+}
+
+-keepclasseswithmembers class * {
+    @androidx.work.WorkerFactory <methods>;
+}
+
+# Keep WorkRequest classes
+-keep class * extends androidx.work.WorkRequest { *; }
+-keep class androidx.work.OneTimeWorkRequest { *; }
+-keep class androidx.work.PeriodicWorkRequest { *; }
+
+# Keep necessary Work classes
+-keep class androidx.work.Data { *; }
+-keep class androidx.work.Constraints { *; }
+
+# ============================================================================
+# KOTLINX SERIALIZATION - Selective keep rules (replaces GSON)
+# ============================================================================
+-keep class kotlinx.serialization.json.Json { *; }
+-keep class * implements kotlinx.serialization.KSerializer { *; }
+-keepclassmembers class * {
+    @kotlinx.serialization.SerialName <fields>;
+}
+-keep class * {
+    @kotlinx.serialization.Serializable <methods>;
+}
+
+# ============================================================================
+# TIMBER LOGGING
+# ============================================================================
+-keep class timber.log.Timber* { *; }
+-keepclasseswithmembers class * {
+    @timber.log.Timber <methods>;
+}
+
+# ============================================================================
+# KOTLIN METADATA
+# ============================================================================
 -keepclassmembers class ** {
     *** Companion;
 }
 -keep class kotlin.Metadata { *; }
+
+# ============================================================================
+# COROUTINES OPTIMIZATION
+# ============================================================================
+-keep class kotlinx.coroutines.** { *; }
+-keep interface kotlinx.coroutines.** { *; }
+-keepclasseswithmembers class * {
+    @kotlinx.coroutines.* <methods>;
+}
+
+# ============================================================================
+# GENERAL OPTIMIZATIONS
+# ============================================================================
+# Remove logging in release builds (optional)
+# -assumenosideeffects class timber.log.Timber {
+#     public static void d(...);
+#     public static void v(...);
+# }
+
+# Optimize method calls
+-optimizationpasses 5
+-allowaccessmodification
+
+# Remove unused code more aggressively
+-assumenosideeffects class * {
+    public static boolean isLoggable(java.lang.String, int);
+}
